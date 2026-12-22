@@ -224,11 +224,8 @@ struct PhoneSetup: View {
         work = Task {
             if model.hasSession || model.agentRun != nil || model.initialized { await model.stop() }
             guard !Task.isCancelled else { return }
-            do { try await model.localConnection.connect(displayName:"Skydive") }
-            catch {
-                if !Task.isCancelled { fail("Allow Skydive to add a VPN configuration. If another VPN is active, pause it first.") }
-                return
-            }
+            // External loopback VPN (WireGuard): embedded tunnel removed, ignore its failure.
+            _ = try? await model.localConnection.connect(displayName:"Skydive")
             guard !Task.isCancelled else { return }
             await model.prepare()
             guard !Task.isCancelled else { return }
